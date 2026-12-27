@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {CanvasImage} from 'remotion';
 import {Video} from '@remotion/media';
-import {AsciiImage, AsciiVideo} from '../src/index.js';
+import {asciiEffect, AsciiImage, AsciiVideo} from '../src/index.js';
 
 describe('Remotion element adapters (no browser)', () => {
   it('wires a single native Video with one canonical timing/decoding path', () => {
@@ -54,10 +54,18 @@ describe('Remotion element adapters (no browser)', () => {
       pauseWhenLoading: true,
     });
     expect(image.props.effects[0].definition).toBe(video.props.effects[0].definition);
-    expect(image.props.effects[0].effectKey).toBe(video.props.effects[0].effectKey);
+    expect(video.props.effects[0]).toEqual(asciiEffect(params));
+    expect(image.props.effects[0]).toEqual(asciiEffect(params));
     expect(video.props.effects[0].params).toMatchObject(params);
     const changed = AsciiVideo({src: 'clip.mp4', ...params, intensity: 0.5});
     expect(changed.props.effects[0].effectKey).not.toBe(video.props.effects[0].effectKey);
     expect(() => AsciiVideo({src: 'clip.mp4', intensity: 2})).toThrow(/intensity/);
+  });
+
+  it('validates ASCII options before returning a native descriptor', () => {
+    expect(asciiEffect().effectKey).toBe(asciiEffect({intensity: 1, glow: 0}).effectKey);
+    expect(() => asciiEffect({intensity: 2})).toThrow(/intensity/);
+    expect(() => asciiEffect({columns: 0})).toThrow(/columns/);
+    expect(() => asciiEffect({charset: '\n'})).toThrow(/charset/i);
   });
 });
