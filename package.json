@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": "github:CallesnikovProduction/media-to-ascii-editing-skill",
   "engines": {"node": ">=22.13"},
-  "files": ["dist", "README.md", "LICENSE", "NOTICE", "skills"],
+  "files": ["dist", "README.md", "LICENSE", "NOTICE", "docs", "skills"],
   "exports": {
     ".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"},
     "./core": {"types": "./dist/core/index.d.ts", "import": "./dist/core/index.js"}
@@ -16,7 +16,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "@remotion/media": "4.0.551",
