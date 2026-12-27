@@ -1,0 +1,38 @@
+{
+  "name": "remotion-ascii",
+  "version": "0.1.0",
+  "description": "Deterministic ASCII motion graphics for Remotion",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:CallesnikovProduction/media-to-ascii-editing-skill",
+  "engines": {"node": ">=22"},
+  "files": ["dist", "README.md", "LICENSE", "NOTICE", "skills"],
+  "exports": {
+    ".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"},
+    "./core": {"types": "./dist/core/index.d.ts", "import": "./dist/core/index.js"}
+  },
+  "scripts": {
+    "studio": "remotion studio examples/index.tsx",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "@remotion/media": "4.0.551",
+    "react": "^19.0.0",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@types/react": "^19.0.0",
+    "eslint": "^9.39.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "remotion": "4.0.551",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^4.0.0"
+  }
+}
