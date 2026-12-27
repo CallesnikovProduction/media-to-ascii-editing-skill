@@ -1,4 +1,4 @@
-![media-to-ascii-banner](media-2-ascii-banner.png)
+![media-to-ascii-banner](assets/media-2-ascii-banner.png)
 
 # Remotion ASCII
 
