@@ -9,5 +9,5 @@
     "verbatimModuleSyntax": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "tests", "examples"]
+  "include": ["src", "tests", "examples", "remotion.config.ts"]
 }
