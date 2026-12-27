@@ -1,3 +1,5 @@
+![media-to-ascii-banner](media-2-ascii-banner.png)
+
 # Remotion ASCII
 
 Turn a photo or a clip into animated typography. Remotion owns the timeline and media decoding; the ASCII effect converts each input frame into a glyph grid. Fade the source into ASCII, step the grid density on a beat, or choose between sampled source color and a single ink.
