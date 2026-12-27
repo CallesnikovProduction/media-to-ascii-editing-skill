@@ -1,0 +1,8 @@
+remotion-ascii is an independent implementation.
+Conceptual references: CallesnikovProduction/Media-to-ASCII-Translator-Fork
+(0a3f7e63287aaa071f9168c3644485766af6dfdd), and
+stepanussaruran/ASCII-Video-Player (9e3a02bd58c34232f281a06fa66abdb7940448fc).
+No source code, glyph ramps, fonts, or media assets were copied from either
+reference. Their licenses are separate and do not license this project.
+Third-party dependencies retain their own terms. See https://www.remotion.dev/license
+for Remotion terms; this project's MIT license does not change them.
