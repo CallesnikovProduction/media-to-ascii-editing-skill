@@ -19,7 +19,7 @@ export interface AsciiGridSize {
 }
 
 export interface AsciiGrid extends AsciiGridSize {
-  /** Glyph order is dark to bright. Each entry is one Unicode code point. */
+  /** Glyph order is dark to bright. Entries are individual code points, not grapheme clusters. */
   readonly glyphs: readonly string[];
   /** Row-major indices into glyphs. Fully transparent cells may be ignored. */
   readonly glyphIndices: Uint16Array;
@@ -33,7 +33,7 @@ export interface AsciiGridOptions extends AsciiColorOptions {
   readonly rows?: number;
   /** Glyph advance width divided by font line height. */
   readonly glyphAspect?: number;
-  /** Palette ordered dark to bright; whitespace is significant. */
+  /** Palette ordered dark to bright; duplicates and literal spaces are significant. */
   readonly charset?: string;
 }
 
@@ -42,6 +42,8 @@ function positiveInteger(label: string, value: number, maximum = Number.MAX_SAFE
     throw new RangeError(`${label} must be an integer between 1 and ${maximum}.`);
   }
 }
+
+const unsupportedGlyph = /[\p{Cc}\p{Cf}\p{Cs}\p{M}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
 
 export function parseCharset(charset: string): string[] {
   if (typeof charset !== 'string') {
@@ -53,11 +55,8 @@ export function parseCharset(charset: string): string[] {
   }
   const glyphs = Array.from(charset);
   positiveInteger('charset length', glyphs.length, MAX_COLUMNS);
-  for (const glyph of glyphs) {
-    const code = glyph.codePointAt(0)!;
-    if (code < 0x20 || (code >= 0x7f && code <= 0x9f) || (code >= 0xd800 && code <= 0xdfff)) {
-      throw new TypeError('charset must contain printable glyphs, without tabs or line breaks.');
-    }
+  if (unsupportedGlyph.test(charset)) {
+    throw new TypeError('charset cannot contain combining marks, control or format characters, line or paragraph separators, default-ignorable characters, or lone surrogates.');
   }
   return glyphs;
 }

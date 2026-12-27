@@ -6,12 +6,12 @@ export type AsciiColorMode = 'original' | 'monochrome';
 export interface AsciiOptions extends AsciiColorOptions {
   /** Integer glyph columns; defaults to 96. Rows follow the measured font and aspect. */
   readonly columns?: number;
-  /** One code point per entry, ordered darkest to brightest, preserving spaces. */
+  /** One code point per entry, ordered darkest to brightest; literal spaces and duplicates are significant. */
   readonly charset?: string;
   readonly colorMode?: AsciiColorMode;
   /** CSS ink color for monochrome output. Defaults to white. */
   readonly ink?: string;
-  /** CSS monospace font family list. Wait for custom fonts before mounting. */
+  /** CSS font family list. Preload custom fonts before mounting; prefer a monospace face covering the palette. */
   readonly fontFamily?: string;
   /** Glyph-only bloom strength, from 0 to 1. */
   readonly glow?: number;

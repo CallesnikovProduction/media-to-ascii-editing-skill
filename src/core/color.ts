@@ -51,7 +51,8 @@ export function createColorTransform(options: Required<AsciiColorOptions>) {
     const r = tone(red);
     const g = tone(green);
     const b = tone(blue);
-    const gray = luma(r, g, b);
+    // Exact grayscale has no chroma; rounding in luma must not invent it at high saturation.
+    const gray = r === g && g === b ? r : luma(r, g, b);
     const rr = saturate(r, gray);
     const gg = saturate(g, gray);
     const bb = saturate(b, gray);

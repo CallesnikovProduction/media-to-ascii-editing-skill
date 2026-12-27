@@ -18,6 +18,9 @@ describe('calculateAsciiGridSize', () => {
       expect(() => calculateAsciiGridSize(width, height, {columns})).toThrow(RangeError);
     }
     expect(() => calculateAsciiGridSize(1, 1, {glyphAspect: 0})).toThrow(/glyphAspect/);
+    expect(() => calculateAsciiGridSize(1, 1, {glyphAspect: Infinity})).toThrow(/glyphAspect/);
+    expect(calculateAsciiGridSize(1, 1, {columns: 512, rows: 512})).toEqual({columns: 512, rows: 512});
+    expect(() => calculateAsciiGridSize(1, 1, {columns: 512, rows: 513})).toThrow(/rows/);
   });
 });
 
@@ -28,6 +31,32 @@ describe('rgbaToAscii', () => {
     expect(grid.glyphs).toEqual([' ', '.', '𐑐']);
     expect(grid.glyphIndices).toEqual(new Uint16Array([0, 1, 2]));
     expect(grid.rgba).toEqual(source.data);
+  });
+
+  it('preserves duplicate entries, blank palettes, and experimental Unicode code points without grouping them', () => {
+    const source = makeFrame(1, 1, [255, 255, 255, 255]);
+    const convert = (charset: string) => rgbaToAscii(source, {columns: 1, rows: 1, charset});
+
+    expect(convert('  ').glyphs).toEqual([' ', ' ']);
+    expect(convert('  ').glyphIndices[0]).toBe(1);
+    expect(convert(' □界😀🇧🇷\uE000\u00a0').glyphs).toEqual([
+      ' ', '□', '界', '😀', '🇧', '🇷', '\uE000', '\u00a0',
+    ]);
+    const full = convert('😀'.repeat(512));
+    expect(full.glyphs).toHaveLength(512);
+    expect(full.glyphIndices[0]).toBe(511);
+    expect(() => convert('😀'.repeat(513))).toThrow(/charset/);
+  });
+
+  it('rejects non-scalar, combining, default-ignorable, formatting and line-break palette entries', () => {
+    const source = makeFrame(1, 1, [255, 255, 255, 255]);
+    const convert = (charset: string) => rgbaToAscii(source, {columns: 1, rows: 1, charset});
+
+    for (const charset of ['e\u0301', '❤\uFE0F', '👩\u200D💻', 'x\u200B', 'x\u115F',
+      'x\u2028', 'x\u2029', 'x\u007F', 'x\uD800', 'x\uDC00']) {
+      expect(() => convert(charset)).toThrow(/charset/);
+    }
+    expect(convert('é').glyphs).toEqual(['é']);
   });
 
   it('averages premultiplied colors and preserves coverage separately', () => {
@@ -58,6 +87,28 @@ describe('rgbaToAscii', () => {
     expect(convert([255, 0, 0, 144], {saturation: 0})).toEqual([54, 54, 54, 144]);
   });
 
+  it('does not invent chroma or change a neutral ramp at extreme finite saturation', () => {
+    const data = Array.from({length: 256}, (_, value) => [value, value, value, 144]).flat();
+    const source = makeFrame(256, 1, data);
+    const options = {columns: 256, rows: 1, charset: ' .:-=+*#%@'};
+    const neutral = rgbaToAscii(source, options);
+    const extreme = rgbaToAscii(source, {...options, saturation: Number.MAX_VALUE});
+
+    expect(extreme.rgba).toEqual(source.data);
+    expect(extreme.glyphIndices).toEqual(neutral.glyphIndices);
+  });
+
+  it('handles the limiting cases of finite tone parameters without losing black, white, or alpha', () => {
+    const source = makeFrame(1, 1, [0, 64, 255, 144]);
+    const convert = (tone: Parameters<typeof rgbaToAscii>[1]) =>
+      [...rgbaToAscii(source, {columns: 1, rows: 1, ...tone}).rgba];
+
+    expect(convert({gamma: Number.MIN_VALUE})).toEqual([0, 0, 255, 144]);
+    expect(convert({gamma: Number.MAX_VALUE})).toEqual([0, 255, 255, 144]);
+    expect(convert({brightness: Number.MAX_VALUE})).toEqual([0, 255, 255, 144]);
+    expect(convert({contrast: Number.MAX_VALUE})).toEqual([0, 0, 255, 144]);
+  });
+
   it('validates data shape, ramp and numeric inputs before computing a grid', () => {
     expect(() => rgbaToAscii(makeFrame(2, 1, [0, 0, 0, 0]))).toThrow(/RGBA data length/);
     const source = makeFrame(1, 1, [20, 10, 5, 255]);
@@ -65,7 +116,11 @@ describe('rgbaToAscii', () => {
       expect(() => rgbaToAscii(source, {charset})).toThrow(/charset/);
     }
     expect(() => rgbaToAscii(source, {gamma: 0})).toThrow(/gamma/);
-    expect(() => rgbaToAscii(source, {brightness: Number.NaN})).toThrow(/brightness/);
+    for (const key of ['brightness', 'contrast', 'saturation', 'gamma'] as const) {
+      for (const value of [Number.NaN, Infinity, -Infinity]) {
+        expect(() => rgbaToAscii(source, {[key]: value})).toThrow(key);
+      }
+    }
   });
 
   it('evaluates the same indexed frame identically after reverse and nonsequential access', () => {
