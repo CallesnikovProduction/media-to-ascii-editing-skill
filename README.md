@@ -44,7 +44,7 @@ export const Signal = () => {
 
 Use `AsciiImage` for static input. `columns` is a whole number (1–512, default 96); rows come from image and glyph proportions and total cells are bounded. The palette is ordered from dark to bright; keep the leading blank when you want the darkest cells empty. Prefer single, monospaced glyphs; do not count emoji sequences or combining marks as one cell. `colorMode="original"` uses the sampled RGB after tone controls, not the original raster. `colorMode="monochrome"` uses a single `ink` color. Brightness, contrast, saturation and gamma default to 1; gamma above 1 lifts midtones, saturation 0 removes color. `glow` and `intensity` are in the 0–1 range. `intensity={0}` is the unmodified native frame and `intensity={1}` only draws ASCII.
 
-Video defaults to muted. Use Remotion sequences for offsets and native clip trim/playback controls for source timing. For audio-driven editing, drive props with measured beat frames or a supplied envelope aligned to the same timeline; there is no audio detector or second clock. [Companion Agent Skill](skills/remotion-ascii/SKILL.md) · [Recipes](skills/remotion-ascii/references/recipes.md).
+Video defaults to muted. Use Remotion sequences for timeline offsets. For source timing, set `trimBefore`, either `trimAfter` or `durationInFrames`, and `playbackRate` as needed. Both components accept `fit` (`contain` by default, or `cover`), `fontFamily`, `className` and `style`. For audio-driven editing, drive props with measured beat frames or a supplied envelope aligned to the same timeline; there is no audio detector or second clock. [Companion Agent Skill](skills/remotion-ascii/SKILL.md) · [Recipes](skills/remotion-ascii/references/recipes.md).
 
 ### Use the core without Remotion
 
@@ -64,4 +64,4 @@ npm run build
 npm pack --dry-run
 ```
 
-Accredited Media can install this like any other Remotion dependency; production assets, timing and exports stay with the host project. See the [architecture decision](docs/architecture.md), [source provenance](docs/provenance.md) and [NOTICE](NOTICE). This implementation is MIT; [Remotion's own license](https://www.remotion.dev/docs/license) applies separately.
+Accredited Media can install this like any other Remotion dependency; production assets, timing and exports stay with the host project. See the [architecture decision](docs/architecture.md), [source provenance](docs/provenance.md) [verification and timings](docs/verification.md), and [NOTICE](NOTICE). This implementation is MIT; [Remotion's own license](https://www.remotion.dev/docs/license) applies separately.
