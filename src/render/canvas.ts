@@ -47,6 +47,7 @@ export function disposeCanvasState(state: CanvasState): void {
 }
 
 function getMetrics(state: CanvasState, family: string): GlyphMetrics {
+  // Font faces are loaded before effect use and stable for this state's lifetime.
   if (state.metrics?.family === family) return state.metrics;
   const ctx = state.sampling;
   const font = `${METRIC_SIZE}px ${family}`;
@@ -135,6 +136,8 @@ function resetForFrame(ctx: CanvasRenderingContext2D, width: number, height: num
   ctx.globalAlpha = 1;
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
   ctx.filter = 'none';
   ctx.clearRect(0, 0, width, height);
 }
@@ -172,6 +175,8 @@ export function paintAscii(
     try {
       pixels = sampling.getImageData(0, 0, columns, rows).data;
     } catch (cause) {
+      // Clearing pixels does not untaint a Canvas. Reset its bitmap before the next frame.
+      sampling.canvas.width = 0;
       throw new Error('ASCII could not read source pixels. Use a same-origin or CORS-enabled asset.', {cause});
     }
     const grid = rgbaToAscii({width: columns, height: rows, data: pixels}, {...options, columns, rows});
